@@ -61,11 +61,19 @@ const fileInput = document.getElementById('file');
 const results = document.getElementById('results');
 
 drop.addEventListener('click', () => fileInput.click());
-drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
-drop.addEventListener('dragleave', () => drop.classList.remove('over'));
-drop.addEventListener('drop', e => {
-  e.preventDefault(); drop.classList.remove('over');
-  handleFiles([...e.dataTransfer.files]);
+['dragenter', 'dragover'].forEach(ev => window.addEventListener(ev, e => {
+  e.preventDefault();
+  drop.classList.add('over');
+}));
+window.addEventListener('dragleave', e => {
+  if (!e.relatedTarget) drop.classList.remove('over');
+});
+window.addEventListener('drop', e => {
+  e.preventDefault();
+  drop.classList.remove('over');
+  if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+    handleFiles([...e.dataTransfer.files]);
+  }
 });
 fileInput.addEventListener('change', () => { handleFiles([...fileInput.files]); fileInput.value = ''; });
 
@@ -92,7 +100,7 @@ async function convert(f) {
     const blob = await res.blob();
     const url = URL.createObjectURL(blob);
     li.className = 'ok';
-    li.innerHTML = '<div class="name"></div><div class="status">✓ Terminé</div><a class="dl" download="' + outName + '" href="' + url + '">Télécharger l'Excel</a>';
+    li.innerHTML = '<div class="name"></div><div class="status">✓ Terminé</div><a class="dl" download="' + outName + '" href="' + url + '">Télécharger l\u2019Excel</a>';
     li.querySelector('.name').textContent = f.name;
     const a = li.querySelector('a.dl');
     a.click();
