@@ -9,8 +9,13 @@ local (aucune donnée envoyée sur Internet).
 
 1. Double-cliquez sur `dist/PDF-vers-Excel.exe`.
 2. Une page locale s'ouvre dans votre navigateur (http://127.0.0.1:port).
-3. Glissez-déposez un ou plusieurs PDF : le fichier Excel `.xlsx` est généré et
-   téléchargé automatiquement (un bouton « Télécharger l'Excel » reste disponible).
+3. Glissez-déposez un ou plusieurs PDF **n'importe où dans la page** : la conversion
+   se fait dans la page elle-même et le fichier Excel `.xlsx` est téléchargé
+   automatiquement (un bouton « Télécharger l'Excel » reste disponible).
+
+La conversion est réalisée par le moteur pdf.js embarqué, directement dans la
+fenêtre du navigateur : le serveur local ne fait qu'afficher la page, aucune
+donnée ne transite par le réseau (écoute sur 127.0.0.1 uniquement).
 
 Le programme fonctionne aussi en ligne de commande :
 
@@ -56,11 +61,11 @@ Prérequis : [Bun](https://bun.sh).
 
 ```bash
 bun install
-bun run dev                 # interface locale
+bun run dev                 # interface locale (génère d'abord src/app.bundle.js)
 bun run dev demande.pdf     # mode ligne de commande
 bun run build:exe           # génère dist/PDF-vers-Excel.exe (Windows x64)
 bun run build:linux         # génère le binaire de test Linux
 ```
 
-Sources : `src/main.ts` (interface + serveur local), `src/extract.ts` (extraction
+Sources : `src/main.ts` (serveur local), `src/page.ts` (interface de conversion dans le navigateur), `src/extract.ts` (extraction
 positionnelle du PDF), `src/build.ts` (génération du classeur Excel).

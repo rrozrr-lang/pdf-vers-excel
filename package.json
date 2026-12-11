@@ -4,9 +4,11 @@
   "description": "Convertisseur PDF -> Excel pour les demandes d'autorisation individuelle de transport exceptionnel",
   "type": "module",
   "scripts": {
-    "dev": "bun run src/main.ts",
-    "build:exe": "bun build --compile --target=bun-windows-x64 --outfile dist/PDF-vers-Excel.exe src/main.ts",
-    "build:linux": "bun build --compile --target=bun-linux-x64 --outfile dist/pdf-vers-excel-linux src/main.ts"
+    "dev": "bun run build:page && bun run src/main.ts",
+    "convert": "bun run build:page && bun run src/main.ts",
+    "build:page": "bun build src/page.ts --target=browser --minify --outfile src/app.bundle.js",
+    "build:exe": "bun run build:page && bun build --compile --target=bun-windows-x64 --outfile dist/PDF-vers-Excel.exe src/main.ts",
+    "build:linux": "bun run build:page && bun build --compile --target=bun-linux-x64 --outfile dist/pdf-vers-excel-linux src/main.ts"
   },
   "devDependencies": {
     "bun-types": "^1.4.5"

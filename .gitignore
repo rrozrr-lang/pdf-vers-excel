@@ -1,2 +1,3 @@
 node_modules/
 dist/pdf-vers-excel-linux
+src/app.bundle.js

@@ -1,7 +1,7 @@
 import * as XLSX from "xlsx";
 import type { DemandeData } from "./extract";
 
-export function buildWorkbook(d: DemandeData): Buffer {
+export function buildWorkbook(d: DemandeData): ArrayBuffer {
   const ouiNon = (b: boolean) => (b ? "Oui" : "Non");
 
   const rows: (string | number)[][] = [
@@ -57,6 +57,6 @@ export function buildWorkbook(d: DemandeData): Buffer {
   wsItin["!cols"] = [{ wch: 10 }, { wch: 12 }, { wch: 15 }, { wch: 120 }];
   XLSX.utils.book_append_sheet(wb, wsItin, "Itinéraire 73");
 
-  const out = XLSX.write(wb, { type: "buffer", bookType: "xlsx" }) as Buffer;
+  const out = XLSX.write(wb, { type: "array", bookType: "xlsx" }) as ArrayBuffer;
   return out;
 }

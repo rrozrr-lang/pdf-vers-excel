@@ -2,6 +2,13 @@ import "./pdfpolyfill";
 import "./pdfworker";
 import { parseDemande } from "./extract";
 import { buildWorkbook } from "./build";
+import appBundlePath from "./app.bundle.js" with { type: "file" };
+
+let appJsCache: string | null = null;
+async function getAppJs(): Promise<string> {
+  if (appJsCache === null) appJsCache = await Bun.file(appBundlePath).text();
+  return appJsCache;
+}
 
 const HTML = `<!DOCTYPE html>
 <html lang="fr">
@@ -55,62 +62,7 @@ const HTML = `<!DOCTYPE html>
   <ul id="results"></ul>
   <footer>Traitement 100% local sur votre ordinateur — aucune donnée n'est envoyée sur Internet. Fermez cette fenêtre pour quitter.</footer>
 </div>
-<script>
-const drop = document.getElementById('drop');
-const fileInput = document.getElementById('file');
-const results = document.getElementById('results');
-
-drop.addEventListener('click', () => fileInput.click());
-['dragenter', 'dragover'].forEach(ev => window.addEventListener(ev, e => {
-  e.preventDefault();
-  drop.classList.add('over');
-}));
-window.addEventListener('dragleave', e => {
-  if (!e.relatedTarget) drop.classList.remove('over');
-});
-window.addEventListener('drop', e => {
-  e.preventDefault();
-  drop.classList.remove('over');
-  if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
-    handleFiles([...e.dataTransfer.files]);
-  }
-});
-fileInput.addEventListener('change', () => { handleFiles([...fileInput.files]); fileInput.value = ''; });
-
-async function handleFiles(files) {
-  const pdfs = files.filter(f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf');
-  if (pdfs.length === 0) return;
-  for (const f of pdfs) await convert(f);
-}
-
-async function convert(f) {
-  const li = document.createElement('li');
-  li.innerHTML = '<div class="spinner"></div><div class="name"></div><div class="status">Conversion…</div>';
-  li.querySelector('.name').textContent = f.name;
-  results.appendChild(li);
-  try {
-    const res = await fetch('/api/convert', { method: 'POST', body: f });
-    if (!res.ok) {
-      const msg = await res.text();
-      throw new Error(msg || ('Erreur ' + res.status));
-    }
-    const cd = res.headers.get('Content-Disposition') || '';
-    const m = cd.match(/filename\\*=UTF-8''([^;]+)/) || cd.match(/filename="?([^";]+)"?/);
-    const outName = m ? decodeURIComponent(m[1]) : f.name.replace(/\\.pdf$/i, '') + '.xlsx';
-    const blob = await res.blob();
-    const url = URL.createObjectURL(blob);
-    li.className = 'ok';
-    li.innerHTML = '<div class="name"></div><div class="status">✓ Terminé</div><a class="dl" download="' + outName + '" href="' + url + '">Télécharger l\u2019Excel</a>';
-    li.querySelector('.name').textContent = f.name;
-    const a = li.querySelector('a.dl');
-    a.click();
-  } catch (err) {
-    li.className = 'err';
-    li.innerHTML = '<div class="name"></div><div class="status">✗ Échec : ' + (err.message || err) + '</div>';
-    li.querySelector('.name').textContent = f.name;
-  }
-}
-</script>
+<script type="module" src="/app.js"></script>
 </body>
 </html>`;
 
@@ -148,6 +100,11 @@ async function runGui() {
       const url = new URL(req.url);
       if (url.pathname === "/") {
         return new Response(HTML, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+      }
+      if (url.pathname === "/app.js") {
+        return new Response(await getAppJs(), {
+          headers: { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" },
+        });
       }
       if (url.pathname === "/api/convert" && req.method === "POST") {
         try {
